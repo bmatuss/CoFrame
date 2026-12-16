@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>Sala principal · CoFrame</title>
+  <link rel="icon" href="./mark-shared.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./room.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="CoFrame, sala principal">
+      <img src="./mark-shared.svg" width="37" height="37" alt="">
+      <span>CoFrame</span>
+    </a>
+    <div class="utilities glass">
+      <button class="button" id="invite" type="button"><span class="icon icon-link" aria-hidden="true"></span> Invitar</button>
+      <a class="button icon-button" href="/" target="_blank" rel="noopener" title="Abrir Chromium en otra pestaña" aria-label="Abrir Chromium en otra pestaña"><span class="icon icon-open" aria-hidden="true"></span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="theater" aria-label="Sala principal">
+      <div class="screen">
+        <div class="poster" id="poster">
+          <div class="poster-content">
+            <h1>Sala principal</h1>
+            <p class="poster-intro">Abre el navegador compartido y mira lo que quieras con tus amigos.</p>
+            <button class="button primary" id="connect" type="button">
+              <span class="icon icon-play" aria-hidden="true"></span>
+              <span id="connect-label">Entrar a la sesión</span>
+            </button>
+            <p id="screen-message" class="screen-message" role="status"></p>
+          </div>
+        </div>
+        <div class="frame-host" id="frame-host" hidden></div>
+      </div>
+
+      <div class="screen-bar glass" id="screen-bar" hidden>
+        <span class="screen-label"><span class="icon icon-screen" aria-hidden="true"></span> Chromium compartido</span>
+        <div class="screen-actions">
+          <button class="button" id="disconnect" type="button">Salir</button>
+          <button class="button icon-button" id="fullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa" aria-pressed="false"><span class="icon icon-expand" aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="glass" id="invite-dialog" aria-labelledby="invite-title">
+    <form method="dialog">
+      <h2 id="invite-title">Invitar a la sala</h2>
+      <p>Comparte el enlace con quienes estén en tu red local.</p>
+      <label class="visually-hidden" for="room-url">Enlace de la sala</label>
+      <input id="room-url" readonly>
+      <div class="dialog-actions">
+        <button type="submit" class="button">Cerrar</button>
+        <button type="button" class="button primary" id="copy">Copiar enlace</button>
+      </div>
+      <p class="dialog-status" id="copy-status" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>

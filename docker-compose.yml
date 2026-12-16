@@ -12,5 +12,17 @@ services:
     shm_size: "1gb"
     restart: unless-stopped
 
+  frontend:
+    image: nginx:1.28-alpine
+    depends_on:
+      - browser
+    ports:
+      - "3443:443"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - browser-data:/browser-config:ro
+    restart: unless-stopped
+
 volumes:
   browser-data:
