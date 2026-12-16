@@ -1,0 +1,16 @@
+
+services:
+  browser:
+    image: lscr.io/linuxserver/chromium:latest
+    container_name: coframe-browser
+    environment:
+      - TZ=America/Santiago
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - browser-data:/config
+    shm_size: "1gb"
+    restart: unless-stopped
+
+volumes:
+  browser-data:
