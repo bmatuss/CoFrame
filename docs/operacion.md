@@ -13,6 +13,26 @@ Abre `https://localhost:3443/sala/` desde el anfitrión. Desde otro equipo, abre
 
 ## Videollamada con Jitsi
 
+### Inicio automático
+
+En macOS y Linux, instala Docker con Compose v2, [mkcert](https://github.com/FiloSottile/mkcert) y OpenSSL. Desde la raíz del repositorio ejecuta:
+
+```sh
+./scripts/start.sh
+```
+
+El script detecta la IPv4 local, completa las variables que falten en `.env`, genera el certificado si falta e inicia ambos servicios. Si no detecta la IP correcta en una instalación nueva, pásala como argumento:
+
+```sh
+./scripts/start.sh 192.168.1.50
+```
+
+Si `.env` ya contiene `COFRAME_LAN_IP`, el script conserva ese valor. Si necesitas cambiarlo, actualiza `.env` y emite un certificado para la nueva IP antes de arrancar.
+
+En Windows, el script requiere Bash. Puedes probarlo en WSL2 con Docker Desktop integrado y con `mkcert` y OpenSSL instalados dentro de WSL. Pasa como argumento la IPv4 de **Windows** en la red local. La ruta con WSL2 está sin verificar. Para PowerShell o CMD, sigue los pasos de configuración manual y adapta el comando de creación de directorio a tu terminal.
+
+### Configuración manual
+
 1. Agrega estas variables a `.env`. Usa la IP local real y genera un valor distinto para cada contraseña con `openssl rand -hex 32`.
 
    ```dotenv
@@ -45,6 +65,12 @@ Abre `https://localhost:3443/sala/` desde el anfitrión. Desde otro equipo, abre
 | 10000 UDP | Audio y video entre cada participante y Videobridge. |
 
 Si cambia la IP del anfitrión, actualiza `COFRAME_LAN_IP`, emite un certificado para la IP nueva y vuelve a ejecutar el comando de arranque. Usa los mismos archivos de Compose para administrar el despliegue.
+
+### Entrada de invitados
+
+El anfitrión abre `https://<IP-local>:3443/sala/` y comparte el enlace con **Invitar**. Cada invitado, desde la misma red, debe confiar en el certificado público de la autoridad que emitió el certificado HTTPS. Con la configuración de `mkcert`, es el archivo `rootCA.pem` que indica `mkcert -CAROOT` en el anfitrión. Comparte solo ese archivo público.
+
+Cada participante pulsa **Unirme a la videollamada** y luego **Entrar a la reunión**. Puede hacerlo antes de abrir un video. Cámara y micrófono empiezan apagados. Las dos contraseñas de `.env` sirven para la comunicación interna de Jitsi; los invitados no necesitan cuenta ni contraseña.
 
 ## Agregar dominios
 

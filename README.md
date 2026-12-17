@@ -16,7 +16,17 @@ CoFrame es una sala web para ver videos con amigos en la red local. Todos ven el
 2. Abre [la sala local](https://localhost:3443/sala/), pega un enlace HTTPS de video y pulsa **Abrir video**.
 3. Para invitar a alguien de tu red, abre la sala usando la IP local del anfitrión en lugar de `localhost` y pulsa **Invitar**. Los invitados pulsan **Unirme a la reproducción**.
 
-La videollamada requiere [levantar Jitsi y configurar HTTPS para la red local](docs/operacion.md#videollamada-con-jitsi).
+Para iniciar **CoFrame con videollamada** en macOS o Linux, instala Docker con Compose v2, [mkcert](https://github.com/FiloSottile/mkcert) y OpenSSL. Luego ejecuta:
+
+```sh
+git clone https://github.com/bmatuss/CoFrame.git
+cd CoFrame
+./scripts/start.sh
+```
+
+El script genera las credenciales internas y el certificado si faltan, inicia CoFrame y Jitsi y muestra el enlace de la sala. Los invitados entran sin cuenta. Para usar cámara y micrófono desde otro dispositivo, instala allí el certificado público de la autoridad local.
+
+En Windows, consulta [las opciones con WSL2 y la instalación manual](docs/operacion.md#videollamada-con-jitsi).
 
 ## Sitios compatibles
 
