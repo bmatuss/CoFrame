@@ -1,12 +1,23 @@
+import { RoomChat } from "./chat.js";
+
 const theater = document.querySelector(".theater");
 const poster = document.querySelector("#poster");
 const frameHost = document.querySelector("#frame-host");
+const surface = document.querySelector("#player-surface");
+const playerForm = document.querySelector("#player-form");
+const vivariumUrl = document.querySelector("#vivarium-url");
+const playLink = document.querySelector("#play-link");
 const connect = document.querySelector("#connect");
 const screenBar = document.querySelector("#screen-bar");
 const disconnect = document.querySelector("#disconnect");
 const fullscreen = document.querySelector("#fullscreen");
-const connectLabel = document.querySelector("#connect-label");
+const fullscreenLabel = document.querySelector("#fullscreen-label");
 const message = document.querySelector("#screen-message");
+const chat = new RoomChat(
+  document.querySelector("#chat-messages"),
+  document.querySelector("#chat-composer"),
+  document.querySelector("#chat-toggle"),
+);
 
 const invite = document.querySelector("#invite");
 const dialog = document.querySelector("#invite-dialog");
@@ -18,6 +29,7 @@ function updateFullscreenButton() {
   const expanded = document.fullscreenElement === theater || theater.classList.contains("is-expanded");
   const label = expanded ? "Salir de pantalla completa" : "Pantalla completa";
   fullscreen.title = label;
+  fullscreenLabel.textContent = label;
   fullscreen.setAttribute("aria-label", label);
   fullscreen.setAttribute("aria-pressed", String(expanded));
 }
@@ -28,48 +40,65 @@ function restoreTheater() {
   updateFullscreenButton();
 }
 
-function showPoster(buttonLabel, detail = "") {
+function showPoster() {
+  chat.stop();
   restoreTheater();
-  frameHost.replaceChildren();
+  surface.querySelector("iframe")?.remove();
   frameHost.hidden = true;
   screenBar.hidden = true;
   poster.hidden = false;
-  connect.disabled = false;
-  connectLabel.textContent = buttonLabel;
-  message.textContent = detail;
-  connect.focus();
+  message.textContent = "";
+  vivariumUrl.focus();
 }
 
-connect.addEventListener("click", async () => {
+async function openPlayer(method) {
   connect.disabled = true;
-  connectLabel.textContent = "Abriendo Chromium…";
-  message.textContent = "Conectando con el navegador remoto.";
+  playLink.disabled = true;
+  message.textContent = "Conectando con el reproductor…";
 
   try {
-    const response = await fetch("/", {
-      method: "HEAD",
+    const response = await fetch("./api/player", {
+      method,
       cache: "no-store",
-      signal: AbortSignal.timeout(7000),
+      signal: AbortSignal.timeout(15000),
+      headers: method === "POST" ? { "Content-Type": "application/json" } : {},
+      body: method === "POST" ? JSON.stringify({ url: vivariumUrl.value.trim() }) : undefined,
     });
-    if (!response.ok) throw new Error("Selkies no disponible");
+    const state = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      message.textContent = state.error || "No pudimos conectar con el reproductor.";
+      return;
+    }
+    if (!state.url) {
+      message.textContent = "Aún no hay un video en la sala. Pega un enlace para empezar.";
+      return;
+    }
 
     const frame = document.createElement("iframe");
-    frame.title = "Chromium remoto compartido";
+    frame.title = "Reproductor de Vivarium compartido";
     frame.src = "/";
-    frame.allow = "autoplay; fullscreen; clipboard-read; clipboard-write";
-    frameHost.append(frame);
+    frame.allow = "autoplay; fullscreen";
+    surface.prepend(frame);
     frameHost.hidden = false;
     poster.hidden = true;
     screenBar.hidden = false;
+    chat.start();
     disconnect.focus();
   } catch {
-    showPoster("Reintentar conexión", "No pudimos abrir Chromium. Comprueba que Selkies esté disponible.");
+    message.textContent = "No pudimos conectar con el reproductor. Intenta de nuevo.";
+  } finally {
+    connect.disabled = false;
+    playLink.disabled = false;
   }
+}
+
+playerForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  openPlayer("POST");
 });
 
-disconnect.addEventListener("click", () => {
-  showPoster("Entrar a la sesión");
-});
+connect.addEventListener("click", () => openPlayer("GET"));
+disconnect.addEventListener("click", showPoster);
 
 fullscreen.addEventListener("click", async () => {
   if (document.fullscreenElement === theater || theater.classList.contains("is-expanded")) {

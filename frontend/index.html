@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131c">
+  <meta name="theme-color" content="#160f0d">
   <title>Sala principal · CoFrame</title>
   <link rel="icon" href="./mark-shared.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
-  <script src="./room.js" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=poster-full-bleed">
+  <script src="./room.js" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -17,33 +17,59 @@
     </a>
     <div class="utilities glass">
       <button class="button" id="invite" type="button"><span class="icon icon-link" aria-hidden="true"></span> Invitar</button>
-      <a class="button icon-button" href="/" target="_blank" rel="noopener" title="Abrir Chromium en otra pestaña" aria-label="Abrir Chromium en otra pestaña"><span class="icon icon-open" aria-hidden="true"></span></a>
     </div>
   </header>
 
   <main>
     <section class="theater" aria-label="Sala principal">
+      <div class="screen-bar glass" id="screen-bar" hidden>
+        <h2 class="screen-label"><span class="screen-light" aria-hidden="true"></span>Sala principal</h2>
+        <div class="call-slot" id="call-slot">
+          <span class="icon icon-camera" aria-hidden="true"></span>
+          <span class="call-title">Videollamada</span><span class="call-note">Próximamente</span>
+        </div>
+        <div class="screen-actions">
+          <button class="button screen-back" id="disconnect" type="button" aria-label="Volver a la sala" title="Volver a la sala"><span class="icon icon-back" aria-hidden="true"></span><span class="screen-back-label">Volver<span class="screen-action-detail"> a la sala</span></span></button>
+          <button class="button screen-chat" id="chat-toggle" type="button" aria-controls="chat-composer" aria-expanded="false" aria-label="Abrir chat" title="Abrir chat"><span class="icon icon-chat" aria-hidden="true"></span><span class="screen-action-detail" aria-hidden="true">Chat</span></button>
+          <button class="button screen-fullscreen" id="fullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa" aria-pressed="false"><span class="icon icon-expand" aria-hidden="true"></span><span class="screen-action-detail" id="fullscreen-label" aria-hidden="true">Pantalla completa</span></button>
+        </div>
+      </div>
+
       <div class="screen">
         <div class="poster" id="poster">
           <div class="poster-content">
-            <h1>Sala principal</h1>
-            <p class="poster-intro">Abre el navegador compartido y mira lo que quieras con tus amigos.</p>
-            <button class="button primary" id="connect" type="button">
-              <span class="icon icon-play" aria-hidden="true"></span>
-              <span id="connect-label">Entrar a la sesión</span>
-            </button>
+            <h1>Sala <em>principal</em></h1>
+            <p class="poster-intro">Pega un enlace de Vivarium para verlo en la sala compartida.</p>
+            <form class="player-form" id="player-form">
+              <label for="vivarium-url">Enlace de Vivarium</label>
+              <div class="player-input">
+                <input id="vivarium-url" type="url" maxlength="2000" placeholder="https://vivarium.st/…" required>
+                <button class="button primary" id="play-link" type="submit">
+                  <span class="icon icon-play" aria-hidden="true"></span> Abrir video
+                </button>
+              </div>
+            </form>
+            <button class="button" id="connect" type="button">Unirme a la reproducción</button>
             <p id="screen-message" class="screen-message" role="status"></p>
           </div>
         </div>
-        <div class="frame-host" id="frame-host" hidden></div>
+        <div class="frame-host" id="frame-host" hidden>
+          <div class="player-surface" id="player-surface">
+            <ol class="chat-overlay" id="chat-messages" role="log" aria-label="Mensajes de la sala"></ol>
+          </div>
+        </div>
       </div>
 
-      <div class="screen-bar glass" id="screen-bar" hidden>
-        <span class="screen-label"><span class="icon icon-screen" aria-hidden="true"></span> Chromium compartido</span>
-        <div class="screen-actions">
-          <button class="button" id="disconnect" type="button">Salir</button>
-          <button class="button icon-button" id="fullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa" aria-pressed="false"><span class="icon icon-expand" aria-hidden="true"></span></button>
-        </div>
+      <div class="chat-composer glass" id="chat-composer" hidden>
+        <form class="chat-form" id="chat-form">
+          <p class="chat-status" id="chat-status" role="status"></p>
+          <div class="chat-compose">
+            <label class="visually-hidden" for="chat-input">Mensaje</label>
+            <input id="chat-input" name="message" type="text" placeholder="Escribe un mensaje…" maxlength="400" enterkeyhint="send" autocomplete="off" required>
+            <button class="button chat-send" type="submit">Enviar</button>
+          </div>
+        </form>
+        <label class="chat-overlay-option"><input id="chat-overlay-enabled" type="checkbox" checked> Mensajes sobre el video</label>
       </div>
     </section>
   </main>

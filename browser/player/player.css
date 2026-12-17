@@ -1,0 +1,53 @@
+html,
+body {
+  background: #080a10 !important;
+  overflow: hidden !important;
+}
+
+body > *,
+[data-coframe-ancestor] > * {
+  visibility: hidden !important;
+}
+
+[data-coframe-ancestor] {
+  display: block !important;
+  position: static !important;
+  overflow: visible !important;
+  transform: none !important;
+  contain: none !important;
+}
+
+[data-coframe-player] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+  margin: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  background: black !important;
+  visibility: visible !important;
+}
+
+[data-coframe-player] video {
+  object-fit: contain !important;
+}
+
+#coframe-player-status {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  color: #f0f1f7;
+  font: 18px system-ui, sans-serif;
+  text-align: center;
+  visibility: visible !important;
+}
+
+#coframe-player-status[hidden] {
+  display: none;
+}

@@ -5,10 +5,27 @@ services:
     container_name: coframe-browser
     environment:
       - TZ=America/Santiago
+      - CHROME_CLI=--user-data-dir=/config/coframe-player --kiosk --no-first-run --disable-session-crashed-bubble --autoplay-policy=no-user-gesture-required --remote-debugging-port=9222 --load-extension=/opt/coframe/player about:blank
+      - SELKIES_UI_SHOW_SIDEBAR=false|locked
+      - HARDEN_KEYBINDS=true
+      - SELKIES_SESSION_SWITCH=false
+      - SELKIES_COMMAND_ENABLED=false
+      - SELKIES_FILE_TRANSFERS=none
+      # Keep the shared stream independent of each viewer's viewport and pixel ratio.
+      - SELKIES_MANUAL_WIDTH=1280
+      - SELKIES_MANUAL_HEIGHT=720
+      - SELKIES_SCALING_DPI=96
+      - SELKIES_FRAMERATE=30-30
+      - SELKIES_RATE_CONTROL_MODE=cbr
+      - SELKIES_VIDEO_BITRATE=3000,1000-3500
     ports:
-      - "127.0.0.1:3001:3001"
+      - "3001:3001"
     volumes:
       - browser-data:/config
+      - ./browser:/opt/coframe:ro
+      - ./browser/services:/custom-services.d:ro
+      - ./browser/init:/custom-cont-init.d:ro
+      - ./browser/policies:/etc/chromium/policies/managed:ro
     shm_size: "1gb"
     restart: unless-stopped
 

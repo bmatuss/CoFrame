@@ -1,0 +1,7 @@
+#!/usr/bin/with-contenv bash
+
+profile=/config/coframe-player
+# Chromium ran in a previous container if its profile lock has no live socket.
+if [[ ! -S "$profile/SingletonSocket" ]]; then
+  rm -f "$profile/SingletonCookie" "$profile/SingletonLock" "$profile/SingletonSocket"
+fi
