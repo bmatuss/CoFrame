@@ -2,6 +2,12 @@
 
 CoFrame es una sala web para ver videos con amigos en la red local. Todos ven el mismo reproductor y pueden conversar por chat o por videollamada. CoFrame se ejecuta con Docker en el equipo anfitrión.
 
+## Capturas
+
+![Sala principal de CoFrame con el campo para pegar un enlace de video y los botones para unirse a la reproducción o a la videollamada](docs/img/sala.png)
+
+![Sala de CoFrame con el panel de videollamada abierto a la derecha](docs/img/videollamada.png)
+
 ## Inicio rápido
 
 1. Ejecuta `docker compose up -d`.
