@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#160f0d">
   <title>Sala principal · CoFrame</title>
   <link rel="icon" href="./mark-shared.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=poster-full-bleed">
-  <script src="./room.js" type="module"></script>
+  <link rel="stylesheet" href="./styles.css?v=llamada-movil">
+  <script src="./room.js?v=llamada-movil" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,11 +24,8 @@
     <section class="theater" aria-label="Sala principal">
       <div class="screen-bar glass" id="screen-bar" hidden>
         <h2 class="screen-label"><span class="screen-light" aria-hidden="true"></span>Sala principal</h2>
-        <div class="call-slot" id="call-slot">
-          <span class="icon icon-camera" aria-hidden="true"></span>
-          <span class="call-title">Videollamada</span><span class="call-note">Próximamente</span>
-        </div>
         <div class="screen-actions">
+          <button class="button screen-call" type="button" data-join-call aria-label="Unirme a la videollamada" aria-controls="call-panel" title="Unirme a la videollamada"><span class="icon icon-camera" aria-hidden="true"></span></button>
           <button class="button screen-back" id="disconnect" type="button" aria-label="Volver a la sala" title="Volver a la sala"><span class="icon icon-back" aria-hidden="true"></span><span class="screen-back-label">Volver<span class="screen-action-detail"> a la sala</span></span></button>
           <button class="button screen-chat" id="chat-toggle" type="button" aria-controls="chat-composer" aria-expanded="false" aria-label="Abrir chat" title="Abrir chat"><span class="icon icon-chat" aria-hidden="true"></span><span class="screen-action-detail" aria-hidden="true">Chat</span></button>
           <button class="button screen-fullscreen" id="fullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa" aria-pressed="false"><span class="icon icon-expand" aria-hidden="true"></span><span class="screen-action-detail" id="fullscreen-label" aria-hidden="true">Pantalla completa</span></button>
@@ -39,7 +36,7 @@
         <div class="poster" id="poster">
           <div class="poster-content">
             <h1>Sala <em>principal</em></h1>
-            <p class="poster-intro">Pega un enlace de Vivarium, YouTube, Twitch o Kick.</p>
+            <p class="poster-intro">Pega un enlace HTTPS de un video.</p>
             <form class="player-form" id="player-form">
               <label for="player-url">Enlace de video</label>
               <div class="player-input">
@@ -50,6 +47,7 @@
               </div>
             </form>
             <button class="button" id="connect" type="button">Unirme a la reproducción</button>
+            <button class="button" type="button" data-join-call aria-controls="call-panel">Unirme a la videollamada</button>
             <p id="screen-message" class="screen-message" role="status"></p>
           </div>
         </div>
@@ -59,6 +57,24 @@
           </div>
         </div>
       </div>
+
+      <aside class="call-panel glass" id="call-panel" aria-labelledby="call-title" hidden>
+        <div class="call-header">
+          <h2>
+            <button class="call-grip" id="move-call" type="button" aria-label="Mover llamada. Usa las flechas para mover o Inicio para acoplar" title="Arrastra para mover · Doble clic para acoplar">
+              <span class="call-light" aria-hidden="true"></span><span id="call-title">Llamada</span><span class="call-grip-dots" aria-hidden="true"></span>
+            </button>
+          </h2>
+          <div class="call-actions">
+            <button class="button call-media" id="call-mic" type="button" aria-label="Micrófono" aria-pressed="false" title="Activar micrófono" hidden><span class="icon icon-mic" aria-hidden="true"></span></button>
+            <button class="button call-media" id="call-camera" type="button" aria-label="Cámara" aria-pressed="false" title="Activar cámara" hidden><span class="icon icon-camera" aria-hidden="true"></span></button>
+            <button class="button" id="resize-call" type="button" aria-label="Ampliar videollamada" aria-pressed="false" title="Ampliar videollamada" hidden><span class="icon icon-expand" aria-hidden="true"></span></button>
+            <button class="button" id="leave-call" type="button" aria-label="Salir de la videollamada" title="Salir de la videollamada"><span class="icon icon-close" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <p id="call-status" role="status"></p>
+        <div id="call-frame"></div>
+      </aside>
 
       <div class="chat-composer glass" id="chat-composer" hidden>
         <form class="chat-form" id="chat-form">

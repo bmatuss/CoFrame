@@ -20,6 +20,10 @@ PLAYER_HOSTS = {
     "youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
     "kick.com", "www.kick.com", "player.kick.com",
     "twitch.tv", "www.twitch.tv", "m.twitch.tv", "clips.twitch.tv",
+    "tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com", "vt.tiktok.com",
+    "vimeo.com", "www.vimeo.com", "player.vimeo.com",
+    "dailymotion.com", "www.dailymotion.com", "geo.dailymotion.com", "dai.ly",
+    "commons.wikimedia.org", "upload.wikimedia.org",
 } | {
     host.strip().lower()
     for host in environ.get("COFRAME_PLAYER_HOSTS", "").split(",")
@@ -123,7 +127,7 @@ class RoomHandler(BaseHTTPRequestHandler):
         try:
             url = player_url(data.get("url"))
         except ValueError:
-            self.send_json(400, {"error": "Ingresa un enlace HTTPS de Vivarium, YouTube, Twitch, Kick o un sitio habilitado."})
+            self.send_json(400, {"error": "Ingresa un enlace HTTPS de video de un sitio habilitado."})
             return
 
         try:

@@ -19,8 +19,6 @@ services:
       - SELKIES_FRAMERATE=30-30
       - SELKIES_RATE_CONTROL_MODE=cbr
       - SELKIES_VIDEO_BITRATE=3000,1000-3500
-    ports:
-      - "3001:3001"
     volumes:
       - browser-data:/config
       - ./browser:/opt/coframe:ro

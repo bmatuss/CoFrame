@@ -1,4 +1,5 @@
 import { RoomChat } from "./chat.js";
+import "./call.js?v=llamada-movil";
 
 const theater = document.querySelector(".theater");
 const poster = document.querySelector("#poster");

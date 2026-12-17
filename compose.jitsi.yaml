@@ -1,0 +1,72 @@
+x-jitsi-environment: &jitsi-environment
+  TZ: America/Santiago
+  PUBLIC_URL: https://${COFRAME_LAN_IP:?Define COFRAME_LAN_IP con la IP local del equipo}:3444
+
+services:
+  frontend:
+    ports:
+      - "${COFRAME_LAN_IP}:3444:3444"
+    volumes:
+      - ./jitsi.nginx.conf:/etc/nginx/conf.d/jitsi.conf:ro
+      - ${COFRAME_TLS_DIR:-./tls}:/browser-config/ssl:ro
+
+  jitsi-web:
+    image: ghcr.io/jitsi/web:stable-11509-2
+    environment:
+      <<: *jitsi-environment
+      DISABLE_HTTPS: "1"
+      ENABLE_AUTH: "0"
+      ENABLE_SUBDOMAINS: "0"
+      ENABLE_XMPP_WEBSOCKET: "1"
+      ENABLE_COLIBRI_WEBSOCKET: "0"
+      ENABLE_P2P: "0"
+    networks:
+      - default
+      - jitsi
+    depends_on:
+      - jitsi-prosody
+    restart: unless-stopped
+
+  jitsi-prosody:
+    image: ghcr.io/jitsi/prosody:stable-11509-2
+    environment:
+      <<: *jitsi-environment
+      ENABLE_AUTH: "0"
+      ENABLE_XMPP_WEBSOCKET: "1"
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:?Genera JICOFO_AUTH_PASSWORD en .env}
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:?Genera JVB_AUTH_PASSWORD en .env}
+    networks:
+      jitsi:
+        aliases:
+          - xmpp.meet.jitsi
+    restart: unless-stopped
+
+  jitsi-jicofo:
+    image: ghcr.io/jitsi/jicofo:stable-11509-2
+    environment:
+      <<: *jitsi-environment
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:?Genera JICOFO_AUTH_PASSWORD en .env}
+    networks:
+      - jitsi
+    depends_on:
+      - jitsi-prosody
+    restart: unless-stopped
+
+  jitsi-jvb:
+    image: ghcr.io/jitsi/jvb:stable-11509-2
+    environment:
+      <<: *jitsi-environment
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:?Genera JVB_AUTH_PASSWORD en .env}
+      JVB_ADVERTISE_IPS: ${COFRAME_LAN_IP}
+      JVB_DISABLE_STUN: "1"
+      ENABLE_COLIBRI_WEBSOCKET: "0"
+    ports:
+      - "${COFRAME_LAN_IP}:10000:10000/udp"
+    networks:
+      - jitsi
+    depends_on:
+      - jitsi-prosody
+    restart: unless-stopped
+
+networks:
+  jitsi:
