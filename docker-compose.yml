@@ -5,6 +5,7 @@ services:
     container_name: coframe-browser
     environment:
       - TZ=America/Santiago
+      - COFRAME_PLAYER_HOSTS=${COFRAME_PLAYER_HOSTS:-}
       - CHROME_CLI=--user-data-dir=/config/coframe-player --kiosk --no-first-run --disable-session-crashed-bubble --autoplay-policy=no-user-gesture-required --remote-debugging-port=9222 --load-extension=/opt/coframe/player about:blank
       - SELKIES_UI_SHOW_SIDEBAR=false|locked
       - HARDEN_KEYBINDS=true

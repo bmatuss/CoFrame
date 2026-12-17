@@ -3,6 +3,7 @@ import re
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import count
+from os import environ
 from threading import Lock
 from time import monotonic_ns
 from urllib.parse import quote, urlsplit
@@ -11,29 +12,43 @@ from uuid import uuid4
 
 
 DEVTOOLS = "http://127.0.0.1:9222"
-MAX_BODY = 4096
+MAX_BODY = 8192
 PLAYER_PATH = "/sala/api/player"
 CHAT_PATH = "/sala/api/chat"
+VIVARIUM_HOSTS = {"vivarium.st", "www.vivarium.st"}
+PLAYER_HOSTS = {
+    "youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
+    "kick.com", "www.kick.com", "player.kick.com",
+    "twitch.tv", "www.twitch.tv", "m.twitch.tv", "clips.twitch.tv",
+} | {
+    host.strip().lower()
+    for host in environ.get("COFRAME_PLAYER_HOSTS", "").split(",")
+    if host.strip()
+}
 player_lock = Lock()
+active_player = None
 chat_lock = Lock()
 chat_epoch = uuid4().hex
 chat_ids = count(1)
 chat_messages = deque(maxlen=50)
 
 
-def vivarium_url(value):
-    if not isinstance(value, str):
+def player_url(value):
+    if not isinstance(value, str) or not 0 < len(value) <= 2000:
         raise ValueError
     if re.search(r"[\x00-\x20\x7f\\]", value):
         raise ValueError
     url = urlsplit(value)
-    if (
-        url.scheme != "https"
-        or url.netloc.lower() not in {"vivarium.st", "www.vivarium.st"}
-        or not re.fullmatch(r"/[ms]/[a-zA-Z0-9-]+/?", url.path)
-    ):
+    host = url.netloc.lower()
+    if url.scheme != "https" or not re.fullmatch(r"[a-z0-9.-]+", host):
         raise ValueError
-    return url._replace(netloc="vivarium.st", fragment="").geturl()
+    if host in VIVARIUM_HOSTS:
+        if not re.fullmatch(r"/[ms]/[a-zA-Z0-9-]+/?", url.path):
+            raise ValueError
+        return url._replace(netloc="vivarium.st", fragment="").geturl()
+    if host not in PLAYER_HOSTS:
+        raise ValueError
+    return url._replace(netloc=host).geturl()
 
 
 def devtools(path, method="GET"):
@@ -67,19 +82,25 @@ class RoomHandler(BaseHTTPRequestHandler):
         try:
             with player_lock:
                 tabs = player_tabs()
+                url = None
+                if active_player is not None:
+                    tab_id, submitted_url = active_player
+                    if any(tab["id"] == tab_id for tab in tabs):
+                        url = submitted_url
+                if active_player is None:
+                    for tab in tabs:
+                        try:
+                            url = player_url(tab["url"])
+                        except ValueError:
+                            continue
+                        break
         except (OSError, ValueError):
             self.player_unavailable()
             return
-        for tab in tabs:
-            try:
-                url = vivarium_url(tab["url"])
-            except ValueError:
-                continue
-            self.send_json(200, {"url": url})
-            return
-        self.send_json(200, {"url": None})
+        self.send_json(200, {"url": url})
 
     def do_POST(self):
+        global active_player
         if self.path not in {PLAYER_PATH, CHAT_PATH}:
             self.send_json(404, {"error": "Ruta desconocida."})
             return
@@ -100,15 +121,18 @@ class RoomHandler(BaseHTTPRequestHandler):
             self.post_chat(data)
             return
         try:
-            url = vivarium_url(data.get("url"))
+            url = player_url(data.get("url"))
         except ValueError:
-            self.send_json(400, {"error": "Ingresa un enlace de una película o episodio de vivarium.st."})
+            self.send_json(400, {"error": "Ingresa un enlace HTTPS de Vivarium, YouTube, Twitch, Kick o un sitio habilitado."})
             return
 
         try:
             with player_lock:
                 tabs = player_tabs()
-                devtools("/json/new?" + quote(url, safe=""), method="PUT")
+                opened = json.loads(devtools("/json/new?" + quote(url, safe=""), method="PUT"))
+                if not isinstance(opened, dict) or not isinstance(opened.get("id"), str) or not opened["id"]:
+                    raise ValueError
+                active_player = (opened["id"], url)
                 for tab in tabs:
                     try:
                         devtools("/json/close/" + tab["id"])

@@ -5,7 +5,7 @@ const poster = document.querySelector("#poster");
 const frameHost = document.querySelector("#frame-host");
 const surface = document.querySelector("#player-surface");
 const playerForm = document.querySelector("#player-form");
-const vivariumUrl = document.querySelector("#vivarium-url");
+const playerUrl = document.querySelector("#player-url");
 const playLink = document.querySelector("#play-link");
 const connect = document.querySelector("#connect");
 const screenBar = document.querySelector("#screen-bar");
@@ -48,7 +48,7 @@ function showPoster() {
   screenBar.hidden = true;
   poster.hidden = false;
   message.textContent = "";
-  vivariumUrl.focus();
+  playerUrl.focus();
 }
 
 async function openPlayer(method) {
@@ -62,7 +62,7 @@ async function openPlayer(method) {
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
       headers: method === "POST" ? { "Content-Type": "application/json" } : {},
-      body: method === "POST" ? JSON.stringify({ url: vivariumUrl.value.trim() }) : undefined,
+      body: method === "POST" ? JSON.stringify({ url: playerUrl.value.trim() }) : undefined,
     });
     const state = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -75,7 +75,7 @@ async function openPlayer(method) {
     }
 
     const frame = document.createElement("iframe");
-    frame.title = "Reproductor de Vivarium compartido";
+    frame.title = "Reproductor compartido";
     frame.src = "/";
     frame.allow = "autoplay; fullscreen";
     surface.prepend(frame);
